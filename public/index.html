@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10151b">
+    <title>CipherChat — private conversations</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/client.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="CipherChat home">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>Cipher<span class="brand-light">Chat</span></span>
+        </a>
+        <span class="security-status"><span class="status-dot"></span> End-to-end encrypted</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">PRIVATE BY DESIGN</p>
+        <h1>A quieter place<br>to <span>talk freely.</span></h1>
+        <p class="intro-copy">Your messages are locked in your browser before they ever leave it.</p>
+      </section>
+
+      <section class="join-card" aria-labelledby="join-title">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">YOUR PRIVATE ROOM</p>
+            <h2 id="join-title">Start a conversation</h2>
+          </div>
+          <span class="lock-icon" aria-hidden="true">⌑</span>
+        </div>
+        <form id="join-form">
+          <label for="nickname">Your name</label>
+          <input id="nickname" name="nickname" maxlength="32" autocomplete="nickname" placeholder="How should we call you?" required>
+          <div class="field-row">
+            <div class="field">
+              <label for="room">Room name</label>
+              <input id="room" name="room" minlength="3" maxlength="40" pattern="[A-Za-z0-9_\-]{3,40}" autocomplete="off" placeholder="e.g. weekend-plans" required>
+            </div>
+            <div class="field">
+              <label for="passphrase">Shared passphrase</label>
+              <input id="passphrase" name="passphrase" type="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters" required>
+            </div>
+          </div>
+          <p class="field-hint">Share the exact room name and passphrase privately. We never receive the passphrase.</p>
+          <button class="primary-button" type="submit">Enter private room <span aria-hidden="true">→</span></button>
+          <p id="join-error" class="error-message" role="alert"></p>
+        </form>
+        <div class="card-footnote"><span aria-hidden="true">◈</span> No account. No message history. No plaintext on our server.</div>
+      </section>
+
+      <section id="chat-panel" class="chat-panel" hidden aria-label="Private chat">
+        <div class="chat-header">
+          <div class="room-heading">
+            <span class="room-lock" aria-hidden="true">◈</span>
+            <div><h2 id="active-room"></h2><p id="presence">Connecting…</p></div>
+          </div>
+          <button id="leave-button" class="text-button" type="button">Leave room</button>
+        </div>
+
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <p id="chat-error" class="error-message chat-error" role="alert"></p>
+
+        <section class="ai-box" aria-labelledby="ai-title">
+          <div class="ai-heading">
+            <div><span class="ai-spark" aria-hidden="true">✳</span><h3 id="ai-title">Ask AI</h3></div>
+            <span class="opt-in-tag">OPTIONAL · DIRECT TO PROVIDER</span>
+          </div>
+          <p class="ai-disclosure">AI is not end-to-end encrypted: the message you submit goes directly from your browser to the AI provider you choose. It never passes through this chat server. Your key is kept only in this tab.</p>
+          <details class="ai-settings">
+            <summary>Configure AI provider</summary>
+            <div class="settings-fields">
+              <label for="ai-endpoint">Chat completions URL</label>
+              <input id="ai-endpoint" type="url" value="https://api.openai.com/v1/chat/completions" autocomplete="url">
+              <div class="field-row">
+                <div class="field"><label for="ai-model">Model</label><input id="ai-model" value="gpt-4o-mini" autocomplete="off"></div>
+                <div class="field"><label for="ai-key">API key</label><input id="ai-key" type="password" autocomplete="off" placeholder="Not saved"></div>
+              </div>
+            </div>
+          </details>
+          <label class="consent-label"><input id="ai-consent" type="checkbox"> I understand that AI prompts are shared with my selected provider.</label>
+        </section>
+
+        <form id="message-form" class="composer">
+          <label class="sr-only" for="message-input">Write a message</label>
+          <textarea id="message-input" rows="1" maxlength="4000" placeholder="Write a message…" required></textarea>
+          <div class="composer-actions">
+            <span id="encryption-note">Encrypted on this device</span>
+            <div>
+              <button id="ask-ai-button" class="secondary-button" type="button">Ask AI</button>
+              <button class="send-button" type="submit" aria-label="Send message">↑</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <footer>
+        <p>Private messages are encrypted before sending. <a href="/#privacy">Understand the privacy model</a></p>
+        <p id="privacy" class="privacy-note">Use a long, unique passphrase and share it through a separate trusted channel. Anyone with it can read and send messages in that room. AI requests are separate and only sent when you opt in.</p>
+      </footer>
+    </main>
+  </body>
+</html>
