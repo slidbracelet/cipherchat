@@ -3,93 +3,86 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111511">
-    <title>Chad Chat — private conversations</title>
-    <link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#10151b">
+    <title>CipherChat — private conversations</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/client.js" defer></script>
   </head>
   <body>
     <main class="shell app-shell">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="Chad Chat home">
-          <img class="brand-mark" src="/brand-mark.svg" alt="">
-          <span class="brand-name">Chad<span class="brand-chat">Chat</span></span>
+        <a class="brand" href="/" aria-label="CipherChat home">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>Cipher<span class="brand-light">Chat</span></span>
         </a>
         <span class="security-status"><span class="status-dot"></span> End-to-end encrypted</span>
       </header>
 
       <section id="auth-view" class="auth-view">
         <div class="intro">
-          <p class="eyebrow">CONFIDENT. PRIVATE. DIRECT.</p>
-          <h1>Real conversations.<br><span>Private by design.</span></h1>
-          <p class="intro-copy">A clean space for private conversations. Find friends by username and talk one-to-one or in groups.</p>
+          <p class="eyebrow">PRIVATE BY DESIGN</p>
+          <h1>Your conversations,<br><span>only yours.</span></h1>
+          <p class="intro-copy">Encrypted on your device. Find friends by username and start a private chat.</p>
         </div>
-        <div id="auth-forms" class="auth-pages">
-          <section id="login-page" class="auth-page">
-            <section class="join-card auth-card" aria-labelledby="login-title">
-              <div class="card-heading"><div><p class="eyebrow">WELCOME BACK</p><h2 id="login-title">Sign in</h2></div></div>
-              <form id="login-form">
-                <label for="login-name">Username or email</label>
-                <input id="login-name" name="login" autocomplete="username" required>
-                <label for="login-password">Account password</label>
-                <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-                <p class="field-hint">Your account password also unlocks your encrypted private key.</p>
-                <button class="primary-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
-                <p id="login-error" class="error-message" role="alert"></p>
-              </form>
-              <p class="auth-switch">Don't have an account? <a id="show-register" class="auth-link" href="#create-account">Create an account.</a></p>
-            </section>
-            <section id="google-auth" class="join-card auth-card google-auth" hidden>
-              <div class="card-heading"><div><p class="eyebrow">ALTERNATIVE SIGN-IN</p><h2>Continue with Google</h2></div></div>
-              <label for="google-username">Chad Chat username</label>
-              <input id="google-username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username">
-              <label for="google-password">Account password</label>
-              <input id="google-password" type="password" minlength="12" autocomplete="current-password">
-              <p class="field-hint">Enter your account password to unlock your encrypted private key.</p>
-              <div id="google-button"></div>
-              <p id="google-error" class="error-message" role="alert"></p>
-            </section>
-            <details id="email-help" class="email-help">
-              <summary>Email verification and password reset</summary>
-              <form id="resend-verification-form">
-                <label for="resend-email">Email address</label>
-                <div class="inline-form"><input id="resend-email" type="email" required><button class="secondary-button" type="submit">Resend verification</button></div>
-              </form>
-              <form id="reset-request-form">
-                <label for="reset-email">Password reset email</label>
-                <div class="inline-form"><input id="reset-email" type="email" required><button class="secondary-button" type="submit">Send reset link</button></div>
-              </form>
-            </details>
+        <div id="auth-forms" class="auth-grid">
+          <section class="join-card auth-card" aria-labelledby="create-title">
+            <div class="card-heading"><div><p class="eyebrow">NEW ACCOUNT</p><h2 id="create-title">Create account</h2></div></div>
+            <form id="register-form">
+              <label for="register-username">Username</label>
+              <input id="register-username" name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username" required>
+              <label for="register-email">Email (optional)</label>
+              <input id="register-email" name="email" type="email" maxlength="254" autocomplete="email">
+              <p class="field-hint">Email sign-in requires SMTP verification to be configured by the server owner.</p>
+              <label for="register-password">Account password</label>
+              <input id="register-password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+              <label for="register-key-password">Encryption passphrase</label>
+              <input id="register-key-password" name="keyPassword" type="password" minlength="12" autocomplete="new-password" required>
+              <p class="field-hint">Separate from your account password. It encrypts your private key; losing it means your chat history cannot be recovered.</p>
+              <button class="primary-button" type="submit">Create encrypted account <span aria-hidden="true">→</span></button>
+              <p id="register-error" class="error-message" role="alert"></p>
+            </form>
           </section>
 
-          <section id="register-page" class="auth-page" hidden>
-            <section class="join-card auth-card" aria-labelledby="create-title">
-              <div class="card-heading"><div><p class="eyebrow">NEW ACCOUNT</p><h2 id="create-title">Create account</h2></div></div>
-              <form id="register-form">
-                <label for="register-username">Username</label>
-                <input id="register-username" name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username" required>
-                <p class="field-hint">Choose your own unique username (3–32 letters, numbers, or underscores). Usernames are case-insensitive.</p>
-                <label for="register-email">Email (optional)</label>
-                <input id="register-email" name="email" type="email" maxlength="254" autocomplete="email">
-                <p class="field-hint">Email sign-in requires SMTP verification to be configured by the server owner.</p>
-                <label for="register-password">Account password</label>
-                <input id="register-password" name="password" type="password" minlength="12" autocomplete="new-password" required>
-                <label for="register-password-confirm">Re-enter password</label>
-                <input id="register-password-confirm" name="passwordConfirm" type="password" minlength="12" autocomplete="new-password" required>
-                <p class="field-hint">This password protects your private key. If you forget it, your encrypted chat history cannot be recovered.</p>
-                <button class="primary-button" type="submit">Create encrypted account <span aria-hidden="true">→</span></button>
-                <p id="register-error" class="error-message" role="alert"></p>
-              </form>
-              <p class="auth-switch">Already have an account? <a id="show-login" class="auth-link" href="#sign-in">Sign in.</a></p>
-            </section>
+          <section class="join-card auth-card" aria-labelledby="login-title">
+            <div class="card-heading"><div><p class="eyebrow">WELCOME BACK</p><h2 id="login-title">Sign in</h2></div></div>
+            <form id="login-form">
+              <label for="login-name">Username or email</label>
+              <input id="login-name" name="login" autocomplete="username" required>
+              <label for="login-password">Account password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+              <label for="login-key-password">Encryption passphrase</label>
+              <input id="login-key-password" name="keyPassword" type="password" autocomplete="current-password" required>
+              <p class="field-hint">The server cannot unlock your private key. Use the encryption passphrase you chose when registering.</p>
+              <button class="primary-button" type="submit">Unlock my chats <span aria-hidden="true">→</span></button>
+              <p id="login-error" class="error-message" role="alert"></p>
+            </form>
+          </section>
+          <section id="google-auth" class="join-card auth-card google-auth" hidden>
+            <div class="card-heading"><div><p class="eyebrow">ALTERNATIVE SIGN-IN</p><h2>Continue with Google</h2></div></div>
+            <label for="google-username">CipherChat username</label>
+            <input id="google-username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username">
+            <label for="google-key-password">Encryption passphrase</label>
+            <input id="google-key-password" type="password" minlength="12" autocomplete="current-password">
+            <p class="field-hint">Enter your username and encryption passphrase. New Google accounts also get an end-to-end encryption key.</p>
+            <div id="google-button"></div>
+            <p id="google-error" class="error-message" role="alert"></p>
           </section>
         </div>
         <p id="auth-message" class="error-message" role="status"></p>
+        <details id="email-help" class="email-help">
+          <summary>Email verification and password reset</summary>
+          <form id="resend-verification-form">
+            <label for="resend-email">Email address</label>
+            <div class="inline-form"><input id="resend-email" type="email" required><button class="secondary-button" type="submit">Resend verification</button></div>
+          </form>
+          <form id="reset-request-form">
+            <label for="reset-email">Password reset email</label>
+            <div class="inline-form"><input id="reset-email" type="email" required><button class="secondary-button" type="submit">Send reset link</button></div>
+          </form>
+        </details>
         <form id="reset-form" class="join-card unlock-card" hidden>
           <p class="eyebrow">PASSWORD RESET</p>
           <h2>Choose a new account password</h2>
-          <p class="field-hint">Resetting your password does not re-encrypt your private key. If it was protected with your old password, encrypted chat history may become inaccessible.</p>
           <label for="reset-password">New account password</label>
           <input id="reset-password" type="password" minlength="12" autocomplete="new-password" required>
           <button class="primary-button" type="submit">Reset password</button>
@@ -98,8 +91,8 @@
         <form id="unlock-form" class="join-card unlock-card" hidden>
           <p class="eyebrow">DEVICE LOCKED</p>
           <h2>Unlock your conversations</h2>
-          <label for="unlock-password">Account password</label>
-          <input id="unlock-password" type="password" minlength="12" autocomplete="current-password" required>
+          <label for="unlock-key-password">Encryption passphrase</label>
+          <input id="unlock-key-password" type="password" minlength="12" autocomplete="current-password" required>
           <button class="primary-button" type="submit">Unlock chats</button>
           <p id="unlock-error" class="error-message" role="alert"></p>
           <button id="signout-locked" class="text-button" type="button">Sign out</button>
@@ -178,7 +171,7 @@
 
       <footer>
         <p>Account passwords are salted and hashed. Chat contents and private keys are encrypted before storage.</p>
-        <p class="privacy-note">This project has not undergone an independent security audit. Your account password also unlocks your private key; a compromised server or app host could capture it.</p>
+        <p class="privacy-note">This project has not undergone an independent security audit. Keep your encryption passphrase safe; the server cannot recover it.</p>
       </footer>
     </main>
   </body>

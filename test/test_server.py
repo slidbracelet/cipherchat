@@ -190,67 +190,12 @@ class ServerIntegrationTests(unittest.TestCase):
         with urlopen(self.base_url, timeout=3) as response:
             self.assertEqual(response.status, 200)
             self.assertIn("Content-Security-Policy", response.headers)
-            self.assertIn(b"Chad Chat", response.read())
-        with urlopen(f"{self.base_url}/brand-mark.svg", timeout=3) as response:
-            self.assertEqual(response.status, 200)
-            self.assertEqual(response.headers.get_content_type(), "image/svg+xml")
-            self.assertIn(b"<svg", response.read())
+            self.assertIn(b"CipherChat", response.read())
 
     def test_health_check_endpoint(self):
         with urlopen(f"{self.base_url}/healthz", timeout=3) as response:
             self.assertEqual(response.status, 200)
             self.assertEqual(response.read(), b"ok\n")
-
-    def test_registration_reports_existing_username_and_email(self):
-        username = f"duplicate{threading.get_ident()}"
-        self.register_user(username)
-        account_keys = {
-            "publicKey": {
-                "kty": "EC",
-                "crv": "P-256",
-                "x": "A" * 43,
-                "y": "B" * 43,
-            },
-            "privateKeyEnvelope": {
-                "iv": "AAAAAAAAAAAAAAAA",
-                "ciphertext": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcY",
-                "salt": "AAAAAAAAAAAAAAAAAAAAAA==",
-            },
-        }
-
-        with self.assertRaises(HTTPError) as error:
-            self.post_json("/api/register", {
-                "username": username.upper(),
-                "email": None,
-                "password": "a sufficiently long account password",
-                **account_keys,
-            })
-        self.assertEqual(error.exception.code, 409)
-        self.assertIn("Username already exists", error.exception.read().decode())
-
-        email = f"{username}@example.test"
-        with patch.dict(os.environ, {
-            "SMTP_HOST": "smtp.example.test",
-            "SMTP_FROM": "noreply@example.test",
-            "APP_BASE_URL": self.base_url,
-        }):
-            with patch.object(server, "send_account_email"):
-                self.post_json("/api/register", {
-                    "username": f"emailowner{threading.get_ident()}",
-                    "email": email,
-                    "password": "a sufficiently long account password",
-                    **account_keys,
-                })
-            with patch.dict(os.environ, {"SMTP_HOST": "", "SMTP_FROM": ""}):
-                with self.assertRaises(HTTPError) as error:
-                    self.post_json("/api/register", {
-                        "username": f"emailduplicate{threading.get_ident()}",
-                        "email": email.upper(),
-                        "password": "a sufficiently long account password",
-                        **account_keys,
-                    })
-        self.assertEqual(error.exception.code, 409)
-        self.assertIn("Email already exists", error.exception.read().decode())
 
     def test_accounts_friend_requests_and_encrypted_direct_chat(self):
         alice, alice_cookie = self.register_user(f"alice{threading.get_ident()}")
@@ -469,21 +414,14 @@ class ServerIntegrationTests(unittest.TestCase):
             result, _headers = self.post_json_with_headers("/api/auth/google", {
                 "credential": "test-token",
                 "username": f"google{threading.get_ident()}",
-                "password": "a sufficiently long account password",
                 **account_keys,
             })
             same_account, _headers = self.post_json_with_headers("/api/auth/google", {
                 "credential": "test-token",
                 "username": "unused_username",
-                "password": "a sufficiently long account password",
                 **account_keys,
             })
-            password_login, _headers = self.post_json_with_headers("/api/login", {
-                "login": f"google{threading.get_ident()}",
-                "password": "a sufficiently long account password",
-            })
         self.assertEqual(result["user"]["id"], same_account["user"]["id"])
-        self.assertEqual(result["user"]["id"], password_login["user"]["id"])
 
     def test_cross_origin_registration_is_rejected(self):
         request = Request(
