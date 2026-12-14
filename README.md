@@ -1,6 +1,6 @@
 # CipherChat
 
-A minimal server-hosted chat app with browser-side end-to-end encryption and optional, explicitly disclosed AI assistance. The server uses only Python's standard library.
+CipherChat is a server-hosted, account-based messaging app with browser-side end-to-end encryption, friend requests, direct and group conversations, and an optional personal AI chat. The server stores ciphertext and encrypted private-key envelopes in PostgreSQL (or SQLite for local development).
 
 ## Run locally
 
@@ -10,30 +10,35 @@ Requires Python 3.9 or later.
 python3 server.py
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in two browser windows. Use the same room name and shared passphrase in both. The passphrase must be at least 12 characters.
+Open [http://localhost:3000](http://localhost:3000). Create an account with a username, account password, and a separate encryption passphrase. Account passwords are stored as salted PBKDF2-HMAC-SHA-256 hashes (600,000 iterations); the browser encrypts each account's ECDH private key with the encryption passphrase before sending it to the server.
 
-If macOS's `/usr/bin/python3` is blocked by its Xcode license prompt, use the installed Command Line Tools interpreter directly:
+For local development, messages are stored in the ignored `cipherchat.db` SQLite file. Set `DATABASE_URL` to a PostgreSQL connection string to use PostgreSQL locally. Set `OPENAI_API_KEY` to enable the personal AI endpoint; optionally set `OPENAI_MODEL` (defaults to `gpt-4o-mini`).
 
-```sh
-/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 server.py
-```
+## Deploy on Render
 
-Set `HOST=0.0.0.0` to make the development server reachable on your local network, or set `PORT` to change the port. Binding to a non-loopback host requires `ALLOWED_ORIGINS`, a comma-separated list of exact browser origins, for example `ALLOWED_ORIGINS=https://chat.example.com HOST=0.0.0.0 python3 server.py`. For public deployment, terminate HTTPS at a trusted reverse proxy and keep the app server behind it. Do not expose the app over plain HTTP on an untrusted network.
+1. Create a PostgreSQL database in Render and set the web service's `DATABASE_URL` to its internal connection string.
+2. Set `OPENAI_API_KEY` as a secret to enable personal AI. Optionally set `OPENAI_MODEL`.
+3. For Google sign-in, create a Google OAuth web client ID, authorize the deployed origin, and set `GOOGLE_CLIENT_ID`.
+4. For email/password sign-in, verification links, and password resets, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_FROM`. Port 465 uses TLS; other ports use STARTTLS. `RENDER_EXTERNAL_URL` supplies the email link base URL; set `APP_BASE_URL` only if you need to override it.
+5. Deploy. The Render Blueprint declares the database and secret settings as unsynced values.
 
-## Privacy and security model
+Provider features are hidden or unavailable until their corresponding server settings are configured. Google tokens are verified against Google's token-info endpoint and the configured client ID. Email sign-in is blocked until the address is verified. Password reset changes only the account password; it does not recover the separate encryption passphrase.
 
-- The browser derives a shared AES-256-GCM key from the room passphrase using PBKDF2-SHA-256 (310,000 iterations) and a room-specific salt.
-- The browser encrypts each message with a fresh random 96-bit nonce. The server validates and relays encrypted message envelopes; it does not persist messages or receive the passphrase.
-- The server temporarily holds a bounded in-memory relay buffer so connected browsers can poll for new encrypted messages. The buffer is discarded when the last room member leaves or the server stops.
-- Room membership is not authenticated. Anyone who knows the room name and passphrase can read and send messages. Share credentials through a separate trusted channel.
-- This is a small demo, not a professionally audited messaging system. It does not provide forward secrecy, verified identities, recovery, durable delivery, or protection against a compromised browser/device or malicious app host. The server can observe room names, connection counts, and traffic timing.
-- Use a strong, unique passphrase. Production deployment requires HTTPS, secure operations, monitoring, and an independent security review.
+## Accounts and conversations
 
-## AI is optional and not end-to-end encrypted
+- Usernames are 3–32 letters, numbers, or underscores. Users can find other accounts and exchange/accept friend requests.
+- Direct messages require an accepted friendship. Group chats require at least three members, all already friends with the creator, and support up to 100 members.
+- A new random AES-256-GCM key is created in the browser for each conversation. It is wrapped separately for every member using P-256 ECDH and HKDF. The server stores only those encrypted key envelopes and encrypted message envelopes.
+- Messages are encrypted on the sender's device with AES-256-GCM before being persisted. Conversation membership is checked on every message read and write.
+- Message history remains until manually deleted from the database. Existing anonymous-room endpoints are disabled.
 
-AI is off until you configure a compatible chat-completions provider and check the disclosure. When you select **Ask AI**, only the text currently in the composer is sent directly from your browser to the endpoint you configured. The chat server does not proxy this request. The provider receives that prompt and may process it under its own privacy and retention policies. Any API key is held only in the current page and is not saved; local providers that need no key can be used without one. AI replies are encrypted before they enter the room.
+## Personal AI and privacy
 
-The endpoint must support browser requests (CORS). HTTPS is required except for providers running on this same device at `localhost` or `127.0.0.1`.
+The personal AI is a separate, one-to-one conversation. Messages are stored encrypted like other conversations. A prompt is sent as plaintext to the app server and OpenAI only after the user checks consent and chooses **Ask AI**. AI prompts are not end-to-end encrypted, OpenAI usage may incur charges, and only the submitted prompt is sent (not prior chat history). Each account can rename its AI.
+
+The server does not receive account encryption passphrases or cleartext private keys. Losing the encryption passphrase means losing access to encrypted history. This app has not had an independent security audit; it does not provide forward secrecy or verified public-key fingerprints, and a compromised browser or malicious app host can access plaintext. Google, SMTP, PostgreSQL, and OpenAI services have their own availability, privacy, and capacity limits.
+
+The server uses database-backed storage and client polling; 50 concurrent users is a design target, not a tested or guaranteed capacity. Load-test the selected Render plan and database before relying on that target.
 
 ## Tests
 

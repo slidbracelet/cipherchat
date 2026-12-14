@@ -9,7 +9,7 @@
     <script src="/client.js" defer></script>
   </head>
   <body>
-    <main class="shell">
+    <main class="shell app-shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="CipherChat home">
           <span class="brand-mark" aria-hidden="true">C</span>
@@ -18,88 +18,160 @@
         <span class="security-status"><span class="status-dot"></span> End-to-end encrypted</span>
       </header>
 
-      <section class="intro">
-        <p class="eyebrow">PRIVATE BY DESIGN</p>
-        <h1>A quieter place<br>to <span>talk freely.</span></h1>
-        <p class="intro-copy">Your messages are locked in your browser before they ever leave it.</p>
-      </section>
-
-      <section class="join-card" aria-labelledby="join-title">
-        <div class="card-heading">
-          <div>
-            <p class="eyebrow">YOUR PRIVATE ROOM</p>
-            <h2 id="join-title">Start a conversation</h2>
-          </div>
-          <span class="lock-icon" aria-hidden="true">⌑</span>
+      <section id="auth-view" class="auth-view">
+        <div class="intro">
+          <p class="eyebrow">PRIVATE BY DESIGN</p>
+          <h1>Your conversations,<br><span>only yours.</span></h1>
+          <p class="intro-copy">Encrypted on your device. Find friends by username and start a private chat.</p>
         </div>
-        <form id="join-form">
-          <label for="nickname">Your name</label>
-          <input id="nickname" name="nickname" maxlength="32" autocomplete="nickname" placeholder="How should we call you?" required>
-          <div class="field-row">
-            <div class="field">
-              <label for="room">Room name</label>
-              <input id="room" name="room" minlength="3" maxlength="40" pattern="[A-Za-z0-9_\-]{3,40}" autocomplete="off" placeholder="e.g. weekend-plans" required>
-            </div>
-            <div class="field">
-              <label for="passphrase">Shared passphrase</label>
-              <input id="passphrase" name="passphrase" type="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters" required>
-            </div>
-          </div>
-          <p class="field-hint">Share the exact room name and passphrase privately. We never receive the passphrase.</p>
-          <button class="primary-button" type="submit">Enter private room <span aria-hidden="true">→</span></button>
-          <p id="join-error" class="error-message" role="alert"></p>
+        <div id="auth-forms" class="auth-grid">
+          <section class="join-card auth-card" aria-labelledby="create-title">
+            <div class="card-heading"><div><p class="eyebrow">NEW ACCOUNT</p><h2 id="create-title">Create account</h2></div></div>
+            <form id="register-form">
+              <label for="register-username">Username</label>
+              <input id="register-username" name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username" required>
+              <label for="register-email">Email (optional)</label>
+              <input id="register-email" name="email" type="email" maxlength="254" autocomplete="email">
+              <p class="field-hint">Email sign-in requires SMTP verification to be configured by the server owner.</p>
+              <label for="register-password">Account password</label>
+              <input id="register-password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+              <label for="register-key-password">Encryption passphrase</label>
+              <input id="register-key-password" name="keyPassword" type="password" minlength="12" autocomplete="new-password" required>
+              <p class="field-hint">Separate from your account password. It encrypts your private key; losing it means your chat history cannot be recovered.</p>
+              <button class="primary-button" type="submit">Create encrypted account <span aria-hidden="true">→</span></button>
+              <p id="register-error" class="error-message" role="alert"></p>
+            </form>
+          </section>
+
+          <section class="join-card auth-card" aria-labelledby="login-title">
+            <div class="card-heading"><div><p class="eyebrow">WELCOME BACK</p><h2 id="login-title">Sign in</h2></div></div>
+            <form id="login-form">
+              <label for="login-name">Username or email</label>
+              <input id="login-name" name="login" autocomplete="username" required>
+              <label for="login-password">Account password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+              <label for="login-key-password">Encryption passphrase</label>
+              <input id="login-key-password" name="keyPassword" type="password" autocomplete="current-password" required>
+              <p class="field-hint">The server cannot unlock your private key. Use the encryption passphrase you chose when registering.</p>
+              <button class="primary-button" type="submit">Unlock my chats <span aria-hidden="true">→</span></button>
+              <p id="login-error" class="error-message" role="alert"></p>
+            </form>
+          </section>
+          <section id="google-auth" class="join-card auth-card google-auth" hidden>
+            <div class="card-heading"><div><p class="eyebrow">ALTERNATIVE SIGN-IN</p><h2>Continue with Google</h2></div></div>
+            <label for="google-username">CipherChat username</label>
+            <input id="google-username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username">
+            <label for="google-key-password">Encryption passphrase</label>
+            <input id="google-key-password" type="password" minlength="12" autocomplete="current-password">
+            <p class="field-hint">Enter your username and encryption passphrase. New Google accounts also get an end-to-end encryption key.</p>
+            <div id="google-button"></div>
+            <p id="google-error" class="error-message" role="alert"></p>
+          </section>
+        </div>
+        <p id="auth-message" class="error-message" role="status"></p>
+        <details id="email-help" class="email-help">
+          <summary>Email verification and password reset</summary>
+          <form id="resend-verification-form">
+            <label for="resend-email">Email address</label>
+            <div class="inline-form"><input id="resend-email" type="email" required><button class="secondary-button" type="submit">Resend verification</button></div>
+          </form>
+          <form id="reset-request-form">
+            <label for="reset-email">Password reset email</label>
+            <div class="inline-form"><input id="reset-email" type="email" required><button class="secondary-button" type="submit">Send reset link</button></div>
+          </form>
+        </details>
+        <form id="reset-form" class="join-card unlock-card" hidden>
+          <p class="eyebrow">PASSWORD RESET</p>
+          <h2>Choose a new account password</h2>
+          <label for="reset-password">New account password</label>
+          <input id="reset-password" type="password" minlength="12" autocomplete="new-password" required>
+          <button class="primary-button" type="submit">Reset password</button>
+          <p id="reset-error" class="error-message" role="alert"></p>
         </form>
-        <div class="card-footnote"><span aria-hidden="true">◈</span> No account. No message history. No plaintext on our server.</div>
+        <form id="unlock-form" class="join-card unlock-card" hidden>
+          <p class="eyebrow">DEVICE LOCKED</p>
+          <h2>Unlock your conversations</h2>
+          <label for="unlock-key-password">Encryption passphrase</label>
+          <input id="unlock-key-password" type="password" minlength="12" autocomplete="current-password" required>
+          <button class="primary-button" type="submit">Unlock chats</button>
+          <p id="unlock-error" class="error-message" role="alert"></p>
+          <button id="signout-locked" class="text-button" type="button">Sign out</button>
+        </form>
       </section>
 
-      <section id="chat-panel" class="chat-panel" hidden aria-label="Private chat">
-        <div class="chat-header">
-          <div class="room-heading">
-            <span class="room-lock" aria-hidden="true">◈</span>
-            <div><h2 id="active-room"></h2><p id="presence">Connecting…</p></div>
+      <section id="workspace" class="workspace" hidden>
+        <aside class="sidebar">
+          <div class="account-row">
+            <div><p class="eyebrow">SIGNED IN AS</p><strong id="account-name"></strong></div>
+            <button id="logout-button" class="text-button" type="button">Sign out</button>
           </div>
-          <button id="leave-button" class="text-button" type="button">Leave room</button>
-        </div>
+          <section class="sidebar-section">
+            <h2>Find people</h2>
+            <form id="search-form" class="inline-form">
+              <label class="sr-only" for="user-search">Search usernames</label>
+              <input id="user-search" minlength="2" maxlength="32" placeholder="Search username…" required>
+              <button class="secondary-button" type="submit">Find</button>
+            </form>
+            <div id="search-results" class="list-stack"></div>
+          </section>
+          <section class="sidebar-section">
+            <h2>Friend requests</h2>
+            <div id="friend-requests" class="list-stack"></div>
+          </section>
+          <section class="sidebar-section">
+            <h2>Your friends</h2>
+            <div id="friends-list" class="list-stack"></div>
+          </section>
+          <section class="sidebar-section">
+            <h2>Start a group</h2>
+            <form id="group-form">
+              <label class="sr-only" for="group-name">Group name</label>
+              <input id="group-name" maxlength="80" placeholder="Group name" required>
+              <label for="group-members">Choose friends (up to 99)</label>
+              <select id="group-members" multiple size="4"></select>
+              <button class="secondary-button" type="submit">Create encrypted group</button>
+              <p id="group-error" class="error-message" role="alert"></p>
+            </form>
+          </section>
+        </aside>
 
-        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
-        <p id="chat-error" class="error-message chat-error" role="alert"></p>
-
-        <section class="ai-box" aria-labelledby="ai-title">
-          <div class="ai-heading">
-            <div><span class="ai-spark" aria-hidden="true">✳</span><h3 id="ai-title">Ask AI</h3></div>
-            <span class="opt-in-tag">OPTIONAL · DIRECT TO PROVIDER</span>
-          </div>
-          <p class="ai-disclosure">AI is not end-to-end encrypted: the message you submit goes directly from your browser to the AI provider you choose. It never passes through this chat server. Your key is kept only in this tab.</p>
-          <details class="ai-settings">
-            <summary>Configure AI provider</summary>
-            <div class="settings-fields">
-              <label for="ai-endpoint">Chat completions URL</label>
-              <input id="ai-endpoint" type="url" value="https://api.openai.com/v1/chat/completions" autocomplete="url">
-              <div class="field-row">
-                <div class="field"><label for="ai-model">Model</label><input id="ai-model" value="gpt-4o-mini" autocomplete="off"></div>
-                <div class="field"><label for="ai-key">API key</label><input id="ai-key" type="password" autocomplete="off" placeholder="Not saved"></div>
-              </div>
+        <section class="chat-panel account-chat" aria-label="Conversation">
+          <div class="chat-header">
+            <div class="room-heading">
+              <span class="room-lock" aria-hidden="true">◈</span>
+              <div><h2 id="active-chat-title">Choose a conversation</h2><p id="active-chat-subtitle">Messages are encrypted on your device</p></div>
             </div>
-          </details>
-          <label class="consent-label"><input id="ai-consent" type="checkbox"> I understand that AI prompts are shared with my selected provider.</label>
+          </div>
+          <div class="chat-list-heading"><h3>Conversations</h3><button id="open-ai-button" class="secondary-button" type="button">Your AI</button></div>
+          <div id="chat-list" class="chat-list" aria-label="Conversations"></div>
+          <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <p id="chat-error" class="error-message chat-error" role="alert"></p>
+          <section id="ai-settings" class="ai-box" hidden aria-labelledby="ai-title">
+            <div class="ai-heading">
+              <div><span class="ai-spark" aria-hidden="true">✳</span><h3 id="ai-title">Your AI</h3></div>
+              <span class="opt-in-tag">PERSONAL CHAT · OPENAI</span>
+            </div>
+            <p class="ai-disclosure">AI prompts are sent as plaintext to this server and OpenAI. They are not end-to-end encrypted. Only messages you explicitly send using “Ask AI” are shared; OpenAI usage may incur charges.</p>
+            <form id="ai-name-form" class="ai-name-field">
+              <label for="ai-name">Name your AI</label>
+              <div class="inline-form"><input id="ai-name" maxlength="32" required><button class="secondary-button" type="submit">Save name</button></div>
+            </form>
+            <label class="consent-label"><input id="ai-consent" type="checkbox"> I consent to sending this prompt to OpenAI.</label>
+          </section>
+          <form id="message-form" class="composer">
+            <label class="sr-only" for="message-input">Write a message</label>
+            <textarea id="message-input" rows="1" maxlength="4000" placeholder="Choose a conversation…" required disabled></textarea>
+            <div class="composer-actions">
+              <span id="encryption-note">Encrypted on this device</span>
+              <div><button id="ask-ai-button" class="secondary-button" type="button" disabled>Ask AI</button><button id="send-button" class="send-button" type="submit" aria-label="Send message" disabled>↑</button></div>
+            </div>
+          </form>
         </section>
-
-        <form id="message-form" class="composer">
-          <label class="sr-only" for="message-input">Write a message</label>
-          <textarea id="message-input" rows="1" maxlength="4000" placeholder="Write a message…" required></textarea>
-          <div class="composer-actions">
-            <span id="encryption-note">Encrypted on this device</span>
-            <div>
-              <button id="ask-ai-button" class="secondary-button" type="button">Ask AI</button>
-              <button class="send-button" type="submit" aria-label="Send message">↑</button>
-            </div>
-          </div>
-        </form>
       </section>
 
       <footer>
-        <p>Private messages are encrypted before sending. <a href="/#privacy">Understand the privacy model</a></p>
-        <p id="privacy" class="privacy-note">Use a long, unique passphrase and share it through a separate trusted channel. Anyone with it can read and send messages in that room. AI requests are separate and only sent when you opt in.</p>
+        <p>Account passwords are salted and hashed. Chat contents and private keys are encrypted before storage.</p>
+        <p class="privacy-note">This project has not undergone an independent security audit. Keep your encryption passphrase safe; the server cannot recover it.</p>
       </footer>
     </main>
   </body>
