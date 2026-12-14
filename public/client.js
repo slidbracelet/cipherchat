@@ -36,6 +36,20 @@ function showError(element, message) {
   element.textContent = message || "";
 }
 
+function showAuthPage(page) {
+  document.querySelector("#login-page").hidden = page !== "login";
+  document.querySelector("#register-page").hidden = page !== "register";
+}
+
+document.querySelector("#show-register").addEventListener("click", (event) => {
+  event.preventDefault();
+  showAuthPage("register");
+});
+document.querySelector("#show-login").addEventListener("click", (event) => {
+  event.preventDefault();
+  showAuthPage("login");
+});
+
 async function postJson(path, payload) {
   const response = await fetch(path, {
     method: "POST",
@@ -54,10 +68,10 @@ async function getJson(path) {
   return result;
 }
 
-async function derivePasswordKey(passphrase, salt) {
+async function derivePasswordKey(password, salt) {
   const material = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(passphrase),
+    encoder.encode(password),
     "PBKDF2",
     false,
     ["deriveKey"],
@@ -76,7 +90,7 @@ async function derivePasswordKey(passphrase, salt) {
   );
 }
 
-async function makeAccountKeys(passphrase) {
+async function makeAccountKeys(password) {
   const pair = await crypto.subtle.generateKey(
     { name: "ECDH", namedCurve: "P-256" },
     true,
@@ -86,7 +100,7 @@ async function makeAccountKeys(passphrase) {
   const privateBytes = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const wrappingKey = await derivePasswordKey(passphrase, salt);
+  const wrappingKey = await derivePasswordKey(password, salt);
   const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, wrappingKey, privateBytes);
   return {
     publicKey,
@@ -98,9 +112,9 @@ async function makeAccountKeys(passphrase) {
   };
 }
 
-async function unlockPrivateKey(user, passphrase) {
+async function unlockPrivateKey(user, password) {
   const envelope = user.privateKeyEnvelope;
-  const wrappingKey = await derivePasswordKey(passphrase, base64ToBytes(envelope.salt));
+  const wrappingKey = await derivePasswordKey(password, base64ToBytes(envelope.salt));
   let clearPrivateKey;
   try {
     clearPrivateKey = await crypto.subtle.decrypt(
@@ -110,7 +124,7 @@ async function unlockPrivateKey(user, passphrase) {
     );
   } catch (error) {
     if (error.name === "OperationError") {
-      throw new Error("Encryption passphrase is incorrect.");
+      throw new Error("This password cannot unlock the private key. Accounts created with a different encryption passphrase may not be accessible.");
     }
     throw error;
   }
@@ -431,11 +445,11 @@ function populateGroupMembers() {
   }
 }
 
-async function enterWorkspace(user, keyPassphrase) {
+async function enterWorkspace(user, password) {
   if (!window.crypto?.subtle) {
     throw new Error("This browser does not support secure encryption. Use a current browser over HTTPS.");
   }
-  privateKey = await unlockPrivateKey(user, keyPassphrase);
+  privateKey = await unlockPrivateKey(user, password);
   currentUser = user;
   document.querySelector("#account-name").textContent = `@${user.username}`;
   try {
@@ -514,13 +528,17 @@ document.querySelector("#register-form").addEventListener("submit", async (event
   showError(errorLabel, "");
   const data = new FormData(form);
   const password = String(data.get("password"));
-  const keyPassword = String(data.get("keyPassword"));
-  if (password.length < 12 || keyPassword.length < 12) {
-    showError(errorLabel, "Both passwords must be at least 12 characters.");
+  const passwordConfirm = String(data.get("passwordConfirm"));
+  if (password.length < 12) {
+    showError(errorLabel, "Your account password must be at least 12 characters.");
+    return;
+  }
+  if (password !== passwordConfirm) {
+    showError(errorLabel, "Passwords do not match.");
     return;
   }
   try {
-    const keys = await makeAccountKeys(keyPassword);
+    const keys = await makeAccountKeys(password);
     const result = await postJson("/api/register", {
       username: String(data.get("username")).trim(),
       email: String(data.get("email")).trim() || null,
@@ -533,9 +551,10 @@ document.querySelector("#register-form").addEventListener("submit", async (event
         result.message,
       );
       form.reset();
+      showAuthPage("login");
       return;
     }
-    await enterWorkspace(result.user, keyPassword);
+    await enterWorkspace(result.user, password);
     form.reset();
   } catch (error) {
     showError(errorLabel, error.message);
@@ -546,19 +565,20 @@ async function handleGoogleCredential(credential) {
   const errorLabel = document.querySelector("#google-error");
   showError(errorLabel, "");
   const username = document.querySelector("#google-username").value.trim();
-  const keyPassword = document.querySelector("#google-key-password").value;
-  if (!username || keyPassword.length < 12) {
-    showError(errorLabel, "Enter your CipherChat username and encryption passphrase first.");
+  const password = document.querySelector("#google-password").value;
+  if (!username || password.length < 12) {
+    showError(errorLabel, "Enter your Chad Chat username and account password first.");
     return;
   }
   try {
-    const keys = await makeAccountKeys(keyPassword);
+    const keys = await makeAccountKeys(password);
     const result = await postJson("/api/auth/google", {
       credential,
       username,
+      password,
       ...keys,
     });
-    await enterWorkspace(result.user, keyPassword);
+    await enterWorkspace(result.user, password);
   } catch (error) {
     showError(errorLabel, error.message);
   }
@@ -610,7 +630,7 @@ document.querySelector("#login-form").addEventListener("submit", async (event) =
       login: String(data.get("login")).trim(),
       password: String(data.get("password")),
     });
-    await enterWorkspace(result.user, String(data.get("keyPassword")));
+    await enterWorkspace(result.user, String(data.get("password")));
     form.reset();
   } catch (error) {
     showError(errorLabel, error.message);
@@ -624,7 +644,7 @@ document.querySelector("#unlock-form").addEventListener("submit", async (event) 
   try {
     const { user } = await getJson("/api/session");
     if (!user) throw new Error("Your session has expired. Sign in again.");
-    await enterWorkspace(user, document.querySelector("#unlock-key-password").value);
+    await enterWorkspace(user, document.querySelector("#unlock-password").value);
     event.currentTarget.reset();
   } catch (error) {
     showError(errorLabel, error.message);
@@ -665,7 +685,8 @@ document.querySelector("#reset-form").addEventListener("submit", async (event) =
     passwordResetToken = "";
     document.querySelector("#reset-form").hidden = true;
     document.querySelector("#auth-forms").hidden = false;
-    showError(document.querySelector("#auth-message"), "Password reset. Sign in with your new password.");
+    showAuthPage("login");
+    showError(document.querySelector("#auth-message"), "Password reset. Sign in with your new password. If your private key was encrypted with your previous password, encrypted chats may not be accessible.");
   } catch (error) {
     showError(document.querySelector("#reset-error"), error.message);
   }
@@ -809,6 +830,7 @@ async function signOut() {
     workspace.hidden = true;
     authView.hidden = false;
     document.querySelector("#auth-forms").hidden = false;
+    showAuthPage("login");
     document.querySelector("#unlock-form").hidden = true;
     setComposerEnabled(false);
     messagesPanel.replaceChildren();
@@ -852,7 +874,6 @@ async function handleEmailLinks() {
   }
   if (passwordResetToken) {
     document.querySelector("#auth-forms").hidden = true;
-    document.querySelector("#email-help").hidden = true;
     document.querySelector("#reset-form").hidden = false;
   }
 }

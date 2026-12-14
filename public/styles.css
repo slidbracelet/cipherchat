@@ -1,14 +1,14 @@
 :root {
   color-scheme: dark;
   font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
-  background: #10151b;
+  background: #111511;
   color: #eef2f5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --muted: #8d99a5;
-  --line: #29323b;
-  --surface: #171e26;
-  --mint: #8ce2c0;
+  --line: #2b332b;
+  --surface: #191e19;
+  --mint: #c5f36b;
 }
 
 * { box-sizing: border-box; }
@@ -18,8 +18,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 50% 2%, rgba(80, 147, 125, .13), transparent 38rem),
-    #10151b;
+    radial-gradient(ellipse at 50% 2%, rgba(160, 205, 91, .1), transparent 38rem),
+    #111511;
 }
 
 button, input, textarea { font: inherit; }
@@ -27,20 +27,21 @@ button { cursor: pointer; }
 
 .shell { width: min(100% - 40px, 680px); margin: 0 auto; padding: 28px 0 42px; }
 .topbar { display: flex; justify-content: space-between; align-items: center; }
-.brand { display: inline-flex; gap: 10px; align-items: center; color: #f1f5f7; font: 800 17px "Avenir Next", Avenir, "Segoe UI", sans-serif; text-decoration: none; letter-spacing: -.5px; }
-.brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: #13231f; background: var(--mint); font-size: 15px; }
-.brand-light { color: #a7b2bc; font-weight: 500; }
+.brand { display: inline-flex; gap: 11px; align-items: center; color: #f1f3eb; font: 800 18px "Avenir Next", Avenir, "Segoe UI", sans-serif; text-decoration: none; letter-spacing: -.7px; }
+.brand-mark { display: block; width: 38px; height: 38px; flex: 0 0 auto; }
+.brand-name { font-weight: 800; }
+.brand-chat { margin-left: .14em; color: var(--mint); }
 .security-status { display: inline-flex; gap: 8px; align-items: center; color: #b7c3ca; font-size: 12px; }
-.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px #8ce2c066; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px #c5f36b66; }
 
 .intro { margin: 57px 0 27px; text-align: center; }
-.eyebrow { margin: 0 0 9px; color: #86cbb0; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+.eyebrow { margin: 0 0 9px; color: #c5e98a; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
 h1, h2, h3, p { margin-top: 0; }
 h1 { margin-bottom: 12px; font: 700 clamp(38px, 8vw, 52px)/1.12 "Avenir Next", Avenir, "Segoe UI", sans-serif; letter-spacing: -2.6px; }
 h1 span { color: var(--mint); }
 .intro-copy { color: #9da8b1; font-size: 14px; }
 
-.join-card, .chat-panel { border: 1px solid #2a343d; border-radius: 17px; background: linear-gradient(145deg, rgba(28, 37, 46, .96), rgba(22, 29, 37, .98)); box-shadow: 0 24px 80px #00000024; }
+.join-card, .chat-panel { border: 1px solid #303830; border-radius: 14px; background: linear-gradient(145deg, rgba(30, 36, 29, .96), rgba(23, 28, 23, .98)); box-shadow: 0 24px 80px #00000024; }
 .join-card { padding: 27px 30px 0; }
 .card-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
 .card-heading .eyebrow { margin-bottom: 6px; }
@@ -50,7 +51,7 @@ label { display: block; margin-bottom: 8px; color: #c8d0d6; font-size: 12px; fon
 input, textarea { width: 100%; color: #edf2f5; border: 1px solid #35414b; border-radius: 8px; background: #121920; outline: none; transition: border-color .16s, box-shadow .16s; }
 input { height: 42px; padding: 0 12px; font-size: 13px; }
 input::placeholder, textarea::placeholder { color: #65717c; }
-input:focus, textarea:focus { border-color: #7dc8ac; box-shadow: 0 0 0 3px #8ce2c016; }
+input:focus, textarea:focus { border-color: #b6df64; box-shadow: 0 0 0 3px #c5f36b18; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
 .field-hint { margin: 9px 0 17px; color: #7f8b96; font-size: 11px; line-height: 1.5; }
 .primary-button { display: flex; width: 100%; height: 46px; justify-content: center; align-items: center; gap: 10px; color: #10211c; border: 0; border-radius: 8px; background: var(--mint); font-weight: 700; font-size: 13px; transition: background .15s, transform .15s; }
@@ -61,7 +62,7 @@ input:focus, textarea:focus { border-color: #7dc8ac; box-shadow: 0 0 0 3px #8ce2
 .chat-panel { margin-top: 34px; overflow: hidden; }
 .chat-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line); }
 .room-heading { display: flex; gap: 12px; align-items: center; }
-.room-lock { display: grid; width: 36px; height: 36px; place-items: center; color: var(--mint); border-radius: 10px; background: #8ce2c014; }
+.room-lock { display: grid; width: 36px; height: 36px; place-items: center; color: var(--mint); border-radius: 10px; background: #c5f36b14; }
 .room-heading h2 { font-size: 15px; }
 .room-heading p { margin: 4px 0 0; color: #8d9aa4; font-size: 11px; }
 .text-button { padding: 8px 0 8px 8px; color: #aeb8bf; border: 0; background: none; font-size: 12px; }
@@ -72,7 +73,7 @@ input:focus, textarea:focus { border-color: #7dc8ac; box-shadow: 0 0 0 3px #8ce2
 .message.own { align-self: flex-end; border-color: #376252; border-radius: 12px 12px 3px 12px; background: #20372f; }
 .message.ai { border-color: #61508a; background: #302843; }
 .message-meta { display: flex; gap: 9px; align-items: baseline; margin-bottom: 4px; color: #a1b0ba; font-size: 10px; }
-.message-meta strong { color: #a9e3cb; font-weight: 600; }
+.message-meta strong { color: #c5e98a; font-weight: 600; }
 .message.ai .message-meta strong { color: #d3baff; }
 .message p { margin: 0; color: #e4e9ec; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
 .chat-error { margin: 0 20px; }
@@ -108,7 +109,7 @@ input:focus, textarea:focus { border-color: #7dc8ac; box-shadow: 0 0 0 3px #8ce2
 .chat-error:empty, #join-error:empty { display: none; }
 
 footer { margin-top: 30px; color: #7e8a94; text-align: center; font-size: 10px; line-height: 1.6; }
-footer a { color: #a8cdbc; }
+footer a { color: #c5e98a; }
 .privacy-note { max-width: 510px; margin: 5px auto; color: #65717a; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
@@ -129,11 +130,16 @@ footer a { color: #a8cdbc; }
 
 [hidden] { display: none !important; }
 .app-shell { width: min(100% - 40px, 1180px); }
-.auth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.auth-card { padding: 24px; }
+.auth-pages { width: min(100%, 560px); margin: 0 auto; }
+.auth-page { width: 100%; }
+.auth-card { width: 100%; margin: 0 auto; padding: 24px; }
 .auth-card .card-heading { margin-bottom: 17px; }
 .auth-card label { margin-top: 13px; }
 .auth-card .primary-button { margin-top: 15px; }
+.auth-switch { margin: 18px 0 0; color: #aab6bd; text-align: center; font-size: 12px; }
+.auth-link { color: var(--mint); font-weight: 600; text-decoration: none; }
+.auth-link:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 .unlock-card { width: min(100%, 440px); margin: 0 auto; padding: 25px; }
 .unlock-card h2 { margin-bottom: 18px; }
 .workspace { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; margin-top: 35px; align-items: start; }
@@ -163,7 +169,7 @@ footer a { color: #a8cdbc; }
 .account-chat .ai-name-field .inline-form input { height: 34px; }
 .account-chat .composer { padding-top: 0; }
 .error-message:empty { display: none; }
-.google-auth { grid-column: 1 / -1; }
+.google-auth { margin-top: 14px; }
 .google-auth #google-button { min-height: 42px; margin-top: 15px; }
 .email-help { width: min(100%, 560px); margin: 18px auto; padding: 14px 17px; color: #b8c2c8; border: 1px solid var(--line); border-radius: 10px; background: #171e26; font-size: 12px; }
 .email-help summary { color: #c8d0d6; cursor: pointer; }
@@ -180,7 +186,6 @@ footer a { color: #a8cdbc; }
 
 @media (max-width: 600px) {
   .app-shell { width: min(100% - 24px, 1180px); }
-  .auth-grid { grid-template-columns: 1fr; }
   .security-status { font-size: 10px; }
   .auth-card { padding: 20px; }
   .workspace { margin-top: 24px; }
