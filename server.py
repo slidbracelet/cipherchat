@@ -313,7 +313,7 @@ class MessageStore:
                     "SELECT id, username, email, password_salt, password_hash, "
                     "public_key, private_key_ciphertext, private_key_iv, "
                     "private_key_salt, ai_name, email_verified, google_sub FROM app_users "
-                    "WHERE username_norm = %s OR email = %s LIMIT 1"
+                    "WHERE username_norm = %s OR LOWER(email) = %s LIMIT 1"
                 ),
                 (login.lower(), login.lower()),
             )
@@ -1095,7 +1095,7 @@ def leave_room(room_name, client_id):
 
 
 class ChatRequestHandler(BaseHTTPRequestHandler):
-    server_version = "CipherChat"
+    server_version = "ChadChat"
     sys_version = ""
 
     def log_message(self, _format, *_args):
@@ -1211,6 +1211,7 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
             "/index.html": "index.html",
             "/styles.css": "styles.css",
             "/client.js": "client.js",
+            "/brand-mark.svg": "brand-mark.svg",
         }.get(parsed.path)
         if asset_name is None:
             self._send_json(404, {"error": "Not found"})
@@ -1220,6 +1221,7 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
             "index.html": "text/html; charset=utf-8",
             "styles.css": "text/css; charset=utf-8",
             "client.js": "text/javascript; charset=utf-8",
+            "brand-mark.svg": "image/svg+xml",
         }
         try:
             body = (PUBLIC_DIRECTORY / asset_name).read_bytes()
@@ -1508,23 +1510,34 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": "Username must be 3–32 letters, numbers, or underscores."})
             return
         if not isinstance(password, str) or not 12 <= len(password) <= 1024:
-            self._send_json(400, {"error": "Password must be at least 12 characters."})
+            self._send_json(400, {"error": "Account password must be at least 12 characters."})
             return
-        if email is not None and (
-            not isinstance(email, str)
-            or len(email) > 254
-            or re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) is None
-        ):
-            self._send_json(400, {"error": "Enter a valid email address."})
+        if email is not None:
+            if not isinstance(email, str):
+                self._send_json(400, {"error": "Enter a valid email address."})
+                return
+            email = email.strip().lower()
+            if len(email) > 254 or re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) is None:
+                self._send_json(400, {"error": "Enter a valid email address."})
+                return
+        if not is_valid_public_key(public_key) or not is_valid_private_key_envelope(private_envelope):
+            self._send_json(400, {"error": "Invalid encrypted private key or public key."})
+            return
+        if message_store.get_user_by_login(username):
+            self._send_json(409, {
+                "error": "Username already exists. Please choose another username.",
+            })
+            return
+        if email and message_store.get_user_by_login(email):
+            self._send_json(409, {
+                "error": "Email already exists. Please use another email or sign in.",
+            })
             return
         if email and not email_service_configured():
             self._send_json(
                 503,
                 {"error": "Email sign-in needs SMTP verification. Configure SMTP or register with a username only."},
             )
-            return
-        if not is_valid_public_key(public_key) or not is_valid_private_key_envelope(private_envelope):
-            self._send_json(400, {"error": "Invalid encrypted private key or public key."})
             return
         salt, password_hash = hash_password(password)
         try:
@@ -1540,11 +1553,15 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
                 email_verified=email is None,
             )
         except DatabaseError:
-            if (
-                message_store.get_user_by_login(username)
-                or (email and message_store.get_user_by_login(email))
-            ):
-                self._send_json(409, {"error": "That username or email is already registered."})
+            if message_store.get_user_by_login(username):
+                self._send_json(409, {
+                    "error": "Username already exists. Please choose another username.",
+                })
+                return
+            if email and message_store.get_user_by_login(email):
+                self._send_json(409, {
+                    "error": "Email already exists. Please use another email or sign in.",
+                })
                 return
             raise
         user = message_store.get_user(user_id)
@@ -1597,8 +1614,8 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
         ).rstrip("/")
         send_account_email(
             user["email"],
-            "Verify your CipherChat email",
-            f"Verify your CipherChat account by opening {base_url}/?verify={token}\n"
+            "Verify your Chad Chat email",
+            f"Verify your Chad Chat account by opening {base_url}/?verify={token}\n"
             "If you did not create this account, ignore this email.",
         )
 
@@ -1653,8 +1670,8 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
             ).rstrip("/")
             send_account_email(
                 user["email"],
-                "Reset your CipherChat password",
-                f"Reset your CipherChat account password at {base_url}/?reset={token}\n"
+                "Reset your Chad Chat password",
+                f"Reset your Chad Chat account password at {base_url}/?reset={token}\n"
                 "If you did not request this, ignore this email.",
             )
         self._send_json(200, {
@@ -1683,6 +1700,10 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
         self._send_json(200, {"ok": True})
 
     def _google_login(self, payload):
+        password = payload.get("password")
+        if not isinstance(password, str) or not 12 <= len(password) <= 1024:
+            self._send_json(400, {"error": "Account password must be at least 12 characters."})
+            return
         try:
             identity = verify_google_identity(payload.get("credential"))
         except AuthenticationServiceError as error:
@@ -1714,7 +1735,7 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
                         "error": "Google sign-up needs a valid encrypted private key.",
                     })
                     return
-                salt, password_hash = hash_password(secrets.token_urlsafe(32))
+                salt, password_hash = hash_password(password)
                 try:
                     user_id = message_store.create_user(
                         username,
@@ -1729,8 +1750,15 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
                         google_sub=identity["sub"],
                     )
                 except DatabaseError:
-                    if message_store.get_user_by_login(username) or message_store.get_user_by_login(identity["email"]):
-                        self._send_json(409, {"error": "That username or email is already registered."})
+                    if message_store.get_user_by_login(username):
+                        self._send_json(409, {
+                            "error": "Username already exists. Please choose another username.",
+                        })
+                        return
+                    if message_store.get_user_by_login(identity["email"]):
+                        self._send_json(409, {
+                            "error": "Email already exists. Please use another email or sign in.",
+                        })
                         return
                     raise
                 user = message_store.get_user(user_id)
@@ -1995,7 +2023,7 @@ def request_openai_reply(text):
 
 if __name__ == "__main__":
     server = create_server()
-    print(f"CipherChat listening on http://{HOST}:{PORT}")
+    print(f"Chad Chat listening on http://{HOST}:{PORT}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
