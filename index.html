@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111511">
+    <title>Chad Chat — private conversations</title>
+    <link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/client.js" defer></script>
+  </head>
+  <body>
+    <main class="shell app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Chad Chat home">
+          <img class="brand-mark" src="/brand-mark.svg" alt="">
+          <span class="brand-name">Chad<span class="brand-chat">Chat</span></span>
+        </a>
+        <span class="security-status"><span class="status-dot"></span> End-to-end encrypted</span>
+      </header>
+
+      <section id="auth-view" class="auth-view">
+        <div class="intro">
+          <p class="eyebrow">CONFIDENT. PRIVATE. DIRECT.</p>
+          <h1>Real conversations.<br><span>Private by design.</span></h1>
+          <p class="intro-copy">A clean space for private conversations. Find friends by username and talk one-to-one or in groups.</p>
+        </div>
+        <div id="auth-forms" class="auth-pages">
+          <section id="login-page" class="auth-page">
+            <section class="join-card auth-card" aria-labelledby="login-title">
+              <div class="card-heading"><div><p class="eyebrow">WELCOME BACK</p><h2 id="login-title">Sign in</h2></div></div>
+              <form id="login-form">
+                <label for="login-name">Username or email</label>
+                <input id="login-name" name="login" autocomplete="username" required>
+                <label for="login-password">Account password</label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+                <p class="field-hint">Your account password also unlocks your encrypted private key.</p>
+                <button class="primary-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+                <p id="login-error" class="error-message" role="alert"></p>
+              </form>
+              <p class="auth-switch">Don't have an account? <a id="show-register" class="auth-link" href="#create-account">Create an account.</a></p>
+            </section>
+            <section id="google-auth" class="join-card auth-card google-auth" hidden>
+              <div class="card-heading"><div><p class="eyebrow">ALTERNATIVE SIGN-IN</p><h2>Continue with Google</h2></div></div>
+              <label for="google-username">Chad Chat username</label>
+              <input id="google-username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username">
+              <label for="google-password">Account password</label>
+              <input id="google-password" type="password" minlength="12" autocomplete="current-password">
+              <p class="field-hint">Enter your account password to unlock your encrypted private key.</p>
+              <div id="google-button"></div>
+              <p id="google-error" class="error-message" role="alert"></p>
+            </section>
+            <details id="email-help" class="email-help">
+              <summary>Email verification and password reset</summary>
+              <form id="resend-verification-form">
+                <label for="resend-email">Email address</label>
+                <div class="inline-form"><input id="resend-email" type="email" required><button class="secondary-button" type="submit">Resend verification</button></div>
+              </form>
+              <form id="reset-request-form">
+                <label for="reset-email">Password reset email</label>
+                <div class="inline-form"><input id="reset-email" type="email" required><button class="secondary-button" type="submit">Send reset link</button></div>
+              </form>
+            </details>
+          </section>
+
+          <section id="register-page" class="auth-page" hidden>
+            <section class="join-card auth-card" aria-labelledby="create-title">
+              <div class="card-heading"><div><p class="eyebrow">NEW ACCOUNT</p><h2 id="create-title">Create account</h2></div></div>
+              <form id="register-form">
+                <label for="register-username">Username</label>
+                <input id="register-username" name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username" required>
+                <p class="field-hint">Choose your own unique username (3–32 letters, numbers, or underscores). Usernames are case-insensitive.</p>
+                <label for="register-email">Email (optional)</label>
+                <input id="register-email" name="email" type="email" maxlength="254" autocomplete="email">
+                <p class="field-hint">Email sign-in requires SMTP verification to be configured by the server owner.</p>
+                <label for="register-password">Account password</label>
+                <input id="register-password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+                <label for="register-password-confirm">Re-enter password</label>
+                <input id="register-password-confirm" name="passwordConfirm" type="password" minlength="12" autocomplete="new-password" required>
+                <p class="field-hint">This password protects your private key. If you forget it, your encrypted chat history cannot be recovered.</p>
+                <button class="primary-button" type="submit">Create encrypted account <span aria-hidden="true">→</span></button>
+                <p id="register-error" class="error-message" role="alert"></p>
+              </form>
+              <p class="auth-switch">Already have an account? <a id="show-login" class="auth-link" href="#sign-in">Sign in.</a></p>
+            </section>
+          </section>
+        </div>
+        <p id="auth-message" class="error-message" role="status"></p>
+        <form id="reset-form" class="join-card unlock-card" hidden>
+          <p class="eyebrow">PASSWORD RESET</p>
+          <h2>Choose a new account password</h2>
+          <p class="field-hint">Resetting your password does not re-encrypt your private key. If it was protected with your old password, encrypted chat history may become inaccessible.</p>
+          <label for="reset-password">New account password</label>
+          <input id="reset-password" type="password" minlength="12" autocomplete="new-password" required>
+          <button class="primary-button" type="submit">Reset password</button>
+          <p id="reset-error" class="error-message" role="alert"></p>
+        </form>
+        <form id="unlock-form" class="join-card unlock-card" hidden>
+          <p class="eyebrow">DEVICE LOCKED</p>
+          <h2>Unlock your conversations</h2>
+          <label for="unlock-password">Account password</label>
+          <input id="unlock-password" type="password" minlength="12" autocomplete="current-password" required>
+          <button class="primary-button" type="submit">Unlock chats</button>
+          <p id="unlock-error" class="error-message" role="alert"></p>
+          <button id="signout-locked" class="text-button" type="button">Sign out</button>
+        </form>
+      </section>
+
+      <section id="workspace" class="workspace" hidden>
+        <aside class="sidebar">
+          <div class="account-row">
+            <div><p class="eyebrow">SIGNED IN AS</p><strong id="account-name"></strong></div>
+            <button id="logout-button" class="text-button" type="button">Sign out</button>
+          </div>
+          <section class="sidebar-section">
+            <h2>Find people</h2>
+            <form id="search-form" class="inline-form">
+              <label class="sr-only" for="user-search">Search usernames</label>
+              <input id="user-search" minlength="2" maxlength="32" placeholder="Search username…" required>
+              <button class="secondary-button" type="submit">Find</button>
+            </form>
+            <div id="search-results" class="list-stack"></div>
+          </section>
+          <section class="sidebar-section">
+            <h2>Friend requests</h2>
+            <div id="friend-requests" class="list-stack"></div>
+          </section>
+          <section class="sidebar-section">
+            <h2>Your friends</h2>
+            <div id="friends-list" class="list-stack"></div>
+          </section>
+          <section class="sidebar-section">
+            <h2>Start a group</h2>
+            <form id="group-form">
+              <label class="sr-only" for="group-name">Group name</label>
+              <input id="group-name" maxlength="80" placeholder="Group name" required>
+              <label for="group-members">Choose friends (up to 99)</label>
+              <select id="group-members" multiple size="4"></select>
+              <button class="secondary-button" type="submit">Create encrypted group</button>
+              <p id="group-error" class="error-message" role="alert"></p>
+            </form>
+          </section>
+        </aside>
+
+        <section class="chat-panel account-chat" aria-label="Conversation">
+          <div class="chat-header">
+            <div class="room-heading">
+              <span class="room-lock" aria-hidden="true">◈</span>
+              <div><h2 id="active-chat-title">Choose a conversation</h2><p id="active-chat-subtitle">Messages are encrypted on your device</p></div>
+            </div>
+          </div>
+          <div class="chat-list-heading"><h3>Conversations</h3><button id="open-ai-button" class="secondary-button" type="button">Your AI</button></div>
+          <div id="chat-list" class="chat-list" aria-label="Conversations"></div>
+          <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <p id="chat-error" class="error-message chat-error" role="alert"></p>
+          <section id="ai-settings" class="ai-box" hidden aria-labelledby="ai-title">
+            <div class="ai-heading">
+              <div><span class="ai-spark" aria-hidden="true">✳</span><h3 id="ai-title">Your AI</h3></div>
+              <span class="opt-in-tag">PERSONAL CHAT · OPENAI</span>
+            </div>
+            <p class="ai-disclosure">AI prompts are sent as plaintext to this server and OpenAI. They are not end-to-end encrypted. Only messages you explicitly send using “Ask AI” are shared; OpenAI usage may incur charges.</p>
+            <form id="ai-name-form" class="ai-name-field">
+              <label for="ai-name">Name your AI</label>
+              <div class="inline-form"><input id="ai-name" maxlength="32" required><button class="secondary-button" type="submit">Save name</button></div>
+            </form>
+            <label class="consent-label"><input id="ai-consent" type="checkbox"> I consent to sending this prompt to OpenAI.</label>
+          </section>
+          <form id="message-form" class="composer">
+            <label class="sr-only" for="message-input">Write a message</label>
+            <textarea id="message-input" rows="1" maxlength="4000" placeholder="Choose a conversation…" required disabled></textarea>
+            <div class="composer-actions">
+              <span id="encryption-note">Encrypted on this device</span>
+              <div><button id="ask-ai-button" class="secondary-button" type="button" disabled>Ask AI</button><button id="send-button" class="send-button" type="submit" aria-label="Send message" disabled>↑</button></div>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <footer>
+        <p>Account passwords are salted and hashed. Chat contents and private keys are encrypted before storage.</p>
+        <p class="privacy-note">This project has not undergone an independent security audit. Your account password also unlocks your private key; a compromised server or app host could capture it.</p>
+      </footer>
+    </main>
+  </body>
+</html>
